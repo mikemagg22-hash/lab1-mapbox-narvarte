@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lab 1 – Mapa web con Mapbox | Col. Narvarte</title>
+<meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.js"></script>
+<style>
+ :root{color-scheme:light}
+ body{margin:0;padding:0;font-family:Segoe UI,Arial,sans-serif;color:#222}
+ header{position:absolute;top:0;left:0;right:0;height:58px;background:#6b1d2f;color:#fff;padding:8px 16px;box-sizing:border-box;z-index:2}
+ header h1{margin:0;font-size:17px} header p{margin:2px 0 0;font-size:12px;opacity:.9}
+ #map{position:absolute;top:58px;bottom:0;width:100%}
+ .leyenda{position:absolute;bottom:30px;left:10px;background:#fff;padding:8px 10px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.3);font-size:12px;line-height:18px;z-index:2}
+ .leyenda i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+ .mapboxgl-popup-content{font-size:12px} .mapboxgl-popup-content b{font-size:14px}
+</style>
+</head>
+<body>
+<header>
+ <h1>Comercios y servicios aportados a OpenStreetMap – Col. Narvarte, CDMX</h1>
+ <p>Lab 1: Creating web maps using Mapbox Studio · Web Mapping 2026 (MIIGAiK) · Miguel Ángel González García</p>
+</header>
+<div id="map"></div>
+<div class="leyenda" id="leyenda"></div>
+<script>
+// Token público y estilo publicado en Mapbox Studio
+mapboxgl.accessToken = 'pk.eyJ1IjoibWlrZW1hZ2cyMiIsImEiOiJjbXc0NWZzYXMwMzFmMnhxOGgwb3ZneXNnIn0.u1s3LTcrDNfXTuLdLFOrVw';
+const ESTILO = 'mapbox://styles/mikemagg22/cmwy80d2600qz01rz4lrp6pbn';
+
+// Tus 20 puntos (GeoJSON). Se cargan directo en la página con el mismo estilo
+// que se les dio en Mapbox Studio (círculo #675df4, 7 px, opacidad 0.75, borde 1 px).
+const datos = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1552999, 19.3966376]}, "properties": {"addr:housenumber": "1320", "addr:street": "YACATAS", "name": "SNEAKER CLEAN", "shop": "laundry", "osm_id": 14329327779}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1537201, 19.3975591]}, "properties": {"addr:city": "Ciudad de México", "addr:housenumber": "113", "addr:postcode": "03023", "addr:street": "XOCHICALCO", "brand": "Oxxo", "brand:wikidata": "Q1342538", "name": "Oxxo", "shop": "convenience", "osm_id": 14329336921}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1546481, 19.3970229]}, "properties": {"addr:city": "Ciudad de México", "addr:housenumber": "1418", "addr:postcode": "03023", "addr:street": "DIAGONAL SAN ANTONIO", "name": "SOCIO ANCA", "second_hand": "only", "shop": "car", "osm_id": 14329343979}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1538323, 19.3974203]}, "properties": {"addr:housenumber": "1436", "addr:postcode": "03023", "addr:street": "DIAGONAL SAN ANTONIO", "name": "SANTI", "opening_hours": "08:00-20:00", "payment:cash": "yes", "payment:contactless": "yes", "shop": "convenience", "osm_id": 14329351288}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1537258, 19.3971596]}, "properties": {"addr:city": "Ciudad de México", "addr:housenumber": "121", "addr:postcode": "03023", "addr:street": "XOCHICALCO", "amenity": "cafe", "cuisine": "coffee_shop", "internet_access": "yes", "internet_access:fee": "no", "name": "TIERRA GARAT", "opening_hours": "07:00-22:00", "outdoor_seating": "no", "osm_id": 14329353001}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1549612, 19.3967885]}, "properties": {"addr:city": "Ciudad de México", "addr:housenumber": "1320", "addr:postcode": "03023", "addr:street": "DIAGONAL SAN ANTONIO", "brand": "Petco", "brand:wikidata": "Q7171798", "name": "Petco", "shop": "pet", "website": "https://www.petco.com.mx/", "osm_id": 14329356605}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1548254, 19.3968433]}, "properties": {"addr:housenumber": "1410-A", "addr:postcode": "03023", "addr:street": "Avenida Diagonal San Antonio", "name": "EL TORITO", "opening_hours": "08:00-18:00", "shop": "butcher", "osm_id": 14329367339}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1539155, 19.3973597]}, "properties": {"addr:housenumber": "1435", "addr:postcode": "03023", "addr:street": "DIAGONAL SAN ANTONIO", "name": "VERDULERIA", "shop": "convenience", "osm_id": 14329372538}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1538057, 19.3959481]}, "properties": {"addr:postcode": "03023", "addr:street": "Calle Xochicalco", "shop": "hardware", "osm_id": 14329381701}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1539964, 19.3984216]}, "properties": {"addr:city": "Ciudad de México", "addr:housenumber": "1006", "addr:postcode": "03023", "addr:street": "XOCHICALCO", "brand": "Tiendas 3B", "brand:wikidata": "Q113217378", "name": "Tiendas 3B", "opening_hours": "08:00-22:00", "shop": "convenience", "osm_id": 14329416973}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1530377, 19.3984283]}, "properties": {"addr:housenumber": "1064", "addr:postcode": "03023", "addr:street": "LA MORENA", "amenity": "restaurant", "name": "EL FOGÓN Y LA LEÑA", "osm_id": 14329463690}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1543646, 19.3986012]}, "properties": {"addr:housenumber": "93", "addr:postcode": "03023", "addr:street": "UXMAL", "name": "LAVA SMILING", "shop": "laundry", "osm_id": 14329473924}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1549707, 19.3980981]}, "properties": {"addr:city": "Ciudad de México", "addr:housenumber": "98", "addr:postcode": "03023", "addr:street": "CALLE YACATAS", "amenity": "cafe", "name": "EMILIA CAFE & BISTRO", "osm_id": 14329473925}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1544, 19.3984593]}, "properties": {"addr:city": "Ciudad de México", "addr:housenumber": "93", "addr:postcode": "03023", "addr:street": "UXMAL", "brand": "Oxxo", "brand:wikidata": "Q1342538", "name": "Oxxo", "shop": "convenience", "osm_id": 14329617223}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1546636, 19.3981191]}, "properties": {"addr:housenumber": "957", "addr:postcode": "03023", "addr:street": "LA MORENA", "name": "CERRAJERIA AUTOMOTRIZ", "shop": "locksmith", "osm_id": 14329626927}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1546216, 19.3984604]}, "properties": {"addr:housenumber": "962", "addr:postcode": "03023", "addr:street": "Calle La Morena", "amenity": "language_school", "education": "language_school", "name": "LINGUISTICA", "osm_id": 14329635433}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1537063, 19.3981113]}, "properties": {"addr:city": "CIUDAD DE MEXICO", "addr:housenumber": "1013", "addr:postcode": "03023", "addr:street": "LA MORENA", "amenity": "cafe", "name": "WAKE CUP KFÉ", "osm_id": 14329645926}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1549497, 19.3980519]}, "properties": {"addr:city": "CIUDAD DE MEXICO", "addr:postcode": "03023", "addr:street": "LA MORENA 953", "name": "BALANCE SPA NARVARTE", "shop": "massage", "osm_id": 14329648258}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.1533911, 19.3984814]}, "properties": {"addr:housenumber": "1054", "addr:postcode": "03023", "addr:street": "LA MORENA", "amenity": "restaurant", "name": "TUSTA COCINA SELECTA", "osm_id": 14329654515}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-99.154255, 19.3982809]}, "properties": {"addr:city": "Ciudad de México", "addr:postcode": "03023", "addr:street": "Calle Uxmal Y LA MORENA", "amenity": "fast_food", "cuisine": "burger", "name": "HAMBURGUESAS AL CARBON", "osm_id": 14329656005}}]};
+const CAPA = 'mis-puntos';
+const tipo = p => ({cafe:'Cafetería',restaurant:'Restaurante',fast_food:'Comida rápida',language_school:'Escuela de idiomas'}[p.amenity]
+ || {convenience:'Tienda de conveniencia',laundry:'Lavandería',car:'Venta de autos',pet:'Tienda de mascotas',butcher:'Carnicería',
+     hardware:'Ferretería',locksmith:'Cerrajería',massage:'Spa / masajes'}[p.shop] || 'Comercio');
+
+const map = new mapboxgl.Map({
+ container:'map', style:ESTILO,
+ center:[-99.1543, 19.3977], zoom:16.6, pitch:40, bearing:-10
+});
+map.addControl(new mapboxgl.NavigationControl());
+map.addControl(new mapboxgl.ScaleControl({unit:'metric'}));
+map.addControl(new mapboxgl.FullscreenControl());
+
+map.on('load', ()=>{
+ if (map.getLayer('mis-puntos-osm-narvarte')) map.removeLayer('mis-puntos-osm-narvarte');
+ map.addSource('mis-puntos',{type:'geojson',data:datos});
+ map.addLayer({id:CAPA,type:'circle',source:'mis-puntos',slot:'top',
+  paint:{'circle-radius':7,'circle-color':'#675df4','circle-opacity':0.75,
+         'circle-stroke-width':1,'circle-stroke-color':'#675df4','circle-emissive-strength':1}});
+});
+
+map.on('click', CAPA, e=>{
+ const p=e.features[0].properties;
+ const dir=[p['addr:street'],p['addr:housenumber']].filter(Boolean).join(' ');
+ new mapboxgl.Popup().setLngLat(e.features[0].geometry.coordinates)
+  .setHTML(`<b>${p.name||'(sin nombre)'}</b><br>${tipo(p)}${dir?'<br>'+dir:''}`+
+   (p.osm_id?`<br><a href="https://www.openstreetmap.org/node/${p.osm_id}" target="_blank">Ver en OpenStreetMap</a>`:''))
+  .addTo(map);
+});
+map.on('mouseenter', CAPA, ()=>map.getCanvas().style.cursor='pointer');
+map.on('mouseleave', CAPA, ()=>map.getCanvas().style.cursor='');
+
+document.getElementById('leyenda').innerHTML =
+ '<i style="background:#675df4"></i>Mis 20 aportes a OpenStreetMap<br><span style="color:#666">Clic en un punto para ver sus datos</span>';
+</script>
+</body>
+</html>
